@@ -1,1 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unidad 4: Secciones Cónicas en el Doble Cono | WebXR</title>
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #ui-overlay {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 320px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 14px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .back-btn { color: #38bdf8; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+    h1 { font-size: 1rem; margin: 0; }
+    .conic-badge {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 10px 0;
+      color: #fcd34d;
+    }
+    .control-group { margin-bottom: 10px; }
+    .control-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    input[type="range"] { width: 100%; accent-color: #f59e0b; cursor: pointer; }
+    .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 8px; }
+    .preset-btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px 6px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .preset-btn:hover { background: #334155; }
+    .reset-btn {
+      width: 100%;
+      margin-top: 8px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #334155; }
+    .hint { font-size: 0.72rem; color: #94a3b8; margin-top: 8px; }
+  </style>
+</head>
+<body>
 
+  <div id="ui-overlay">
+    <div class="header-row">
+      <a href="../../index.html" class="back-btn">← Volver al menú</a>
+      <span style="font-size: 0.75rem; color: #94a3b8;">Unidad 4</span>
+    </div>
+    <h1>Cortes en el Doble Cono 3D</h1>
+
+    <div class="conic-badge" id="conic-name">Circunferencia (α = 0°)</div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Inclinación del plano (<strong>α</strong>):</span>
+        <span id="val-angle">0°</span>
+      </div>
+      <input type="range" id="slider-angle" min="0" max="90" step="1" value="0">
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Desplazamiento (<strong>d</strong>):</span>
+        <span id="val-pos">0.45</span>
+      </div>
+      <input type="range" id="slider-pos" min="-0.8" max="0.8" step="0.05" value="0.45">
+    </div>
+
+    <div class="presets">
+      <button class="preset-btn" onclick="setPreset(0, 0.45)">⭕ Circunferencia</button>
+      <button class="preset-btn" onclick="setPreset(25, 0.45)">🥚 Elipse</button>
+      <button class="preset-btn" onclick="setPreset(45, 0.35)">📐 Parábola (45°)</button>
+      <button class="preset-btn" onclick="setPreset(85, 0.30)">⏳ Hipérbola</button>
+    </div>
+
+    <button class="reset-btn" onclick="resetCamera()">🎯 Centrar vista</button>
+    <div class="hint">Generatriz del cono a 45° • Arrastra para rotar el modelo 3D</div>
+  </div>
+
+  <a-scene
+    webxr="optionalFeatures: dom-overlay,hit-test; overlayElement: #ui-overlay"
+    background="color: #0b1120">
+
+    <a-entity position="0.4 1.5 2.5">
+      <a-camera id="main-camera" look-controls="enabled: true" wasd-controls="enabled: false"></a-camera>
+    </a-entity>
+
+    <!-- Doble Cono centrado exactamente frente a la cámara (y = 3.1) -->
+    <a-entity id="double-cone" position="0.45 3.1 -0.3" scale="1.15 1.15 1.15">
+      <!-- Eje central -->
+      <a-cylinder position="0 0 0" radius="0.012" height="2.4" color="#64748b"></a-cylinder>
+
+      <!-- Cono Superior (vértice en el origen, base en y = 1) -->
+      <a-cone position="0 0.5 0" rotation="180 0 0" radius-bottom="1" radius-top="0" height="1"
+              material="color: #38bdf8; opacity: 0.35; transparent: true; side: double"></a-cone>
+      <a-torus position="0 1 0" rotation="90 0 0" radius="1" radius-tubular="0.012" color="#38bdf8"></a-torus>
+
+      <!-- Cono Inferior (vértice en el origen, base en y = -1) -->
+      <a-cone position="0 -0.5 0" rotation="0 0 0" radius-bottom="1" radius-top="0" height="1"
+              material="color: #38bdf8; opacity: 0.35; transparent: true; side: double"></a-cone>
+      <a-torus position="0 -1 0" rotation="90 0 0" radius="1" radius-tubular="0.012" color="#38bdf8"></a-torus>
+
+      <!-- Plano de corte móvil -->
+      <a-entity id="cutting-plane" position="0 0.45 0" rotation="0 0 0">
+        <a-box width="2.2" height="0.015" depth="2.2"
+               material="color: #f59e0b; opacity: 0.55; transparent: true"></a-box>
+        <a-box width="2.22" height="0.02" depth="2.22"
+               material="color: #fcd34d; wireframe: true"></a-box>
+      </a-entity>
+    </a-entity>
+
+    <a-light type="ambient" intensity="1"></a-light>
+    <a-light type="directional" position="2 4 3" intensity="0.7"></a-light>
+  </a-scene>
+
+  <script>
+    const sliderAngle = document.getElementById('slider-angle');
+    const sliderPos = document.getElementById('slider-pos');
+    const valAngle = document.getElementById('val-angle');
+    const valPos = document.getElementById('val-pos');
+    const conicName = document.getElementById('conic-name');
+    const planeEl = document.getElementById('cutting-plane');
+
+    function updateConic() {
+      const alpha = parseFloat(sliderAngle.value);
+      const d = parseFloat(sliderPos.value);
+
+      valAngle.textContent = `${alpha}°`;
+      valPos.textContent = d.toFixed(2);
+
+      const rad = alpha * (Math.PI / 180);
+      const posX = Math.sin(rad) * d;
+      const posY = Math.cos(rad) * d;
+
+      planeEl.setAttribute('position', `${posX} ${posY} 0`);
+      planeEl.setAttribute('rotation', `0 0 ${-alpha}`);
+
+      const isDegenerate = Math.abs(d) < 0.04;
+      if (alpha === 0) {
+        conicName.textContent = isDegenerate ? 'Punto (Degenerada)' : 'Circunferencia (α = 0°)';
+      } else if (alpha < 45) {
+        conicName.textContent = isDegenerate ? 'Punto (Degenerada)' : 'Elipse (0° < α < 45°)';
+      } else if (alpha === 45) {
+        conicName.textContent = isDegenerate ? 'Recta Generatriz (Degenerada)' : 'Parábola (α = 45°)';
+      } else {
+        conicName.textContent = isDegenerate ? 'Dos Rectas (Degenerada)' : 'Hipérbola (45° < α ≤ 90°)';
+      }
+    }
+
+    function setPreset(angle, pos) {
+      sliderAngle.value = angle;
+      sliderPos.value = pos;
+      updateConic();
+    }
+
+    function resetCamera() {
+      const cam = document.getElementById('main-camera');
+      cam.setAttribute('rotation', '0 0 0');
+      if (cam.components['look-controls']) {
+        cam.components['look-controls'].pitchObject.rotation.x = 0;
+        cam.components['look-controls'].yawObject.rotation.y = 0;
+      }
+    }
+
+    sliderAngle.addEventListener('input', updateConic);
+    sliderPos.addEventListener('input', updateConic);
+    updateConic();
+  </script>
+</body>
+</html>
