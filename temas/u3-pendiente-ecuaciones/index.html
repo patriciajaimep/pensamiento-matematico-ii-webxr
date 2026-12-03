@@ -9,16 +9,15 @@
     html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     #ui-overlay {
       position: fixed;
-      top: 12px;
-      left: 12px;
-      right: 12px;
-      max-width: 360px;
-      background: rgba(15, 23, 42, 0.9);
+      top: 14px;
+      left: 14px;
+      width: 310px;
+      background: rgba(15, 23, 42, 0.92);
       color: #f8fafc;
       padding: 16px;
       border-radius: 14px;
       z-index: 9999;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
       border: 1px solid rgba(255,255,255,0.15);
     }
     .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
@@ -47,7 +46,19 @@
       padding-top: 8px;
       margin-top: 6px;
     }
-    .hint { font-size: 0.75rem; color: #94a3b8; margin-top: 6px; }
+    .reset-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: #334155; }
+    .hint { font-size: 0.72rem; color: #94a3b8; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -82,63 +93,90 @@
       <span>Ángulo θ: <strong id="val-angle">45.0°</strong></span>
       <span>Corte Y: <strong id="val-intercept">(0, 0.0)</strong></span>
     </div>
-    <div class="hint">🖱️ Arrastra en la pantalla para girar la vista • 📱 Toca VR/AR abajo a la derecha</div>
+
+    <button class="reset-btn" onclick="resetCamera()">🎯 Centrar vista de frente</button>
+    <div class="hint">Arrastra en la pantalla para explorar en 3D • Toca VR/AR abajo a la derecha</div>
   </div>
 
-  <!-- ESCENA WEBXR SIN BLOQUEOS -->
+  <!-- ESCENA WEBXR -->
   <a-scene
     webxr="optionalFeatures: dom-overlay,hit-test; overlayElement: #ui-overlay"
-    background="color: #0f172a">
+    background="color: #0b1120">
 
-    <!-- Cámara posicionada frente al plano -->
-    <a-entity position="0 1.4 2.2">
-      <a-camera look-controls="enabled: true" wasd-controls="enabled: false"></a-camera>
+    <!-- Cámara alineada exactamente a la altura del centro del plano (y = 1.5) -->
+    <a-entity id="camera-rig" position="0.4 1.5 2.6">
+      <a-camera id="main-camera" look-controls="enabled: true" wasd-controls="enabled: false"></a-camera>
     </a-entity>
 
-    <!-- Plano Cartesiano -->
-    <a-entity id="cartesian-system" position="0 1.3 -0.5" scale="0.24 0.24 0.24">
+    <!-- Plano Cartesiano perfectamente frontal -->
+    <a-entity id="cartesian-system" position="0.65 1.5 -0.5" scale="0.26 0.26 0.26">
+      
+      <!-- Tablero de fondo del plano para dar referencia visual frontal -->
+      <a-plane position="0 0 -0.05" width="10.6" height="10.6" color="#1e293b" material="side: double"></a-plane>
+      <a-box position="0 0 -0.06" width="10.8" height="10.8" depth="0.04" color="#334155"></a-box>
+
+      <!-- Cuadrícula -->
       <a-entity id="grid-container"></a-entity>
 
       <!-- Eje X (Rojo) -->
-      <a-cylinder position="0 0 0" rotation="0 0 90" radius="0.05" height="10.4" color="#ef4444"></a-cylinder>
-      <a-cone position="5.3 0 0" rotation="0 0 -90" radius-bottom="0.15" radius-top="0" height="0.35" color="#ef4444"></a-cone>
-      <a-text value="X" position="5.7 0 0" color="#ef4444" scale="1.8 1.8 1.8" align="center"></a-text>
+      <a-cylinder position="0 0 0.01" rotation="0 0 90" radius="0.045" height="10.2" color="#ef4444"></a-cylinder>
+      <a-cone position="5.2 0 0.01" rotation="0 0 -90" radius-bottom="0.14" radius-top="0" height="0.32" color="#ef4444"></a-cone>
+      <a-text value="X" position="5.6 0 0.01" color="#ef4444" scale="1.8 1.8 1.8" align="center"></a-text>
 
       <!-- Eje Y (Verde) -->
-      <a-cylinder position="0 0 0" radius="0.05" height="10.4" color="#22c55e"></a-cylinder>
-      <a-cone position="0 5.3 0" radius-bottom="0.15" radius-top="0" height="0.35" color="#22c55e"></a-cone>
-      <a-text value="Y" position="0 5.7 0" color="#22c55e" scale="1.8 1.8 1.8" align="center"></a-text>
+      <a-cylinder position="0 0 0.01" radius="0.045" height="10.2" color="#22c55e"></a-cylinder>
+      <a-cone position="0 5.2 0.01" radius-bottom="0.14" radius-top="0" height="0.32" color="#22c55e"></a-cone>
+      <a-text value="Y" position="0 5.6 0.01" color="#22c55e" scale="1.8 1.8 1.8" align="center"></a-text>
 
       <!-- La Recta Dinámica -->
-      <a-cylinder id="dynamic-line" position="0 0 0.05" rotation="0 0 -45" radius="0.08" height="14" color="#00f5d4"></a-cylinder>
+      <a-cylinder id="dynamic-line" position="0 0 0.06" rotation="0 0 -45" radius="0.08" height="11" color="#00f5d4"></a-cylinder>
 
       <!-- Punto de Ordenada al Origen (0, b) -->
-      <a-sphere id="intercept-point" position="0 0 0.08" radius="0.2" color="#facc15"></a-sphere>
+      <a-sphere id="intercept-point" position="0 0 0.09" radius="0.2" color="#facc15"></a-sphere>
     </a-entity>
 
     <a-light type="ambient" intensity="1"></a-light>
-    <a-light type="directional" position="2 4 3" intensity="0.6"></a-light>
+    <a-light type="directional" position="0 3 4" intensity="0.5"></a-light>
   </a-scene>
 
   <script>
     const gridContainer = document.getElementById('grid-container');
     for (let i = -5; i <= 5; i++) {
       if (i === 0) continue;
+      // Líneas verticales
       const vLine = document.createElement('a-box');
       vLine.setAttribute('position', `${i} 0 -0.02`);
-      vLine.setAttribute('width', '0.03');
+      vLine.setAttribute('width', '0.025');
       vLine.setAttribute('height', '10');
       vLine.setAttribute('depth', '0.01');
-      vLine.setAttribute('color', '#334155');
+      vLine.setAttribute('color', '#475569');
       gridContainer.appendChild(vLine);
 
+      // Líneas horizontales
       const hLine = document.createElement('a-box');
       hLine.setAttribute('position', `0 ${i} -0.02`);
       hLine.setAttribute('width', '10');
-      hLine.setAttribute('height', '0.03');
+      hLine.setAttribute('height', '0.025');
       hLine.setAttribute('depth', '0.01');
-      hLine.setAttribute('color', '#334155');
+      hLine.setAttribute('color', '#475569');
       gridContainer.appendChild(hLine);
+
+      // Etiquetas numéricas en los ejes
+      const labelX = document.createElement('a-text');
+      labelX.setAttribute('value', i);
+      labelX.setAttribute('position', `${i} -0.35 0.02`);
+      labelX.setAttribute('align', 'center');
+      labelX.setAttribute('color', '#94a3b8');
+      labelX.setAttribute('scale', '1.1 1.1 1.1');
+      gridContainer.appendChild(labelX);
+
+      const labelY = document.createElement('a-text');
+      labelY.setAttribute('value', i);
+      labelY.setAttribute('position', `-0.35 ${i} 0.02`);
+      labelY.setAttribute('align', 'right');
+      labelY.setAttribute('color', '#94a3b8');
+      labelY.setAttribute('scale', '1.1 1.1 1.1');
+      gridContainer.appendChild(labelY);
     }
 
     const sliderM = document.getElementById('slider-m');
@@ -168,9 +206,18 @@
       eqDisplay.textContent = `y = ${m.toFixed(1)}x ${sign} ${Math.abs(b).toFixed(1)}`;
 
       const rotZ = (rad * (180 / Math.PI)) - 90;
-      lineEl.setAttribute('position', `0 ${b} 0.05`);
+      lineEl.setAttribute('position', `0 ${b} 0.06`);
       lineEl.setAttribute('rotation', `0 0 ${rotZ}`);
-      pointEl.setAttribute('position', `0 ${b} 0.08`);
+      pointEl.setAttribute('position', `0 ${b} 0.09`);
+    }
+
+    function resetCamera() {
+      const cam = document.getElementById('main-camera');
+      cam.setAttribute('rotation', '0 0 0');
+      if (cam.components['look-controls']) {
+        cam.components['look-controls'].pitchObject.rotation.x = 0;
+        cam.components['look-controls'].yawObject.rotation.y = 0;
+      }
     }
 
     sliderM.addEventListener('input', updateLine);
