@@ -6,7 +6,7 @@
   <title>Unidad 4: Secciones Cónicas en el Doble Cono | WebXR</title>
   <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
   <style>
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b1120; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     #ui-overlay {
       position: fixed;
       top: 14px;
@@ -24,15 +24,15 @@
     .back-btn { color: #38bdf8; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
     h1 { font-size: 1rem; margin: 0; }
     .conic-badge {
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid #f59e0b;
+      background: rgba(16, 185, 129, 0.2);
+      border: 1px solid #10b981;
       border-radius: 8px;
       padding: 8px 12px;
       text-align: center;
       font-size: 1.05rem;
       font-weight: 700;
       margin: 10px 0;
-      color: #fcd34d;
+      color: #6ee7b7;
     }
     .control-group { margin-bottom: 10px; }
     .control-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
@@ -85,51 +85,54 @@
     <div class="control-group">
       <div class="control-label">
         <span>Desplazamiento (<strong>d</strong>):</span>
-        <span id="val-pos">0.45</span>
+        <span id="val-pos">0.55</span>
       </div>
-      <input type="range" id="slider-pos" min="-0.8" max="0.8" step="0.05" value="0.45">
+      <input type="range" id="slider-pos" min="-0.85" max="0.85" step="0.02" value="0.55">
     </div>
 
     <div class="presets">
-      <button class="preset-btn" onclick="setPreset(0, 0.45)">⭕ Circunferencia</button>
-      <button class="preset-btn" onclick="setPreset(25, 0.45)">🥚 Elipse</button>
-      <button class="preset-btn" onclick="setPreset(45, 0.35)">📐 Parábola (45°)</button>
-      <button class="preset-btn" onclick="setPreset(85, 0.30)">⏳ Hipérbola</button>
+      <button class="preset-btn" onclick="setPreset(0, 0.55)">⭕ Circunferencia</button>
+      <button class="preset-btn" onclick="setPreset(35, 0.50)">🥚 Elipse</button>
+      <button class="preset-btn" onclick="setPreset(65, 0.28)">📐 Parábola (65°)</button>
+      <button class="preset-btn" onclick="setPreset(90, 0.22)">⏳ Hipérbola</button>
     </div>
 
     <button class="reset-btn" onclick="resetCamera()">🎯 Centrar vista</button>
-    <div class="hint">Generatriz del cono a 45° • Arrastra para rotar el modelo 3D</div>
+    <div class="hint">Generatriz cerrada a 25° del eje (65° respecto a la horizontal) • Curva de corte en verde</div>
   </div>
 
   <a-scene
     webxr="optionalFeatures: dom-overlay,hit-test; overlayElement: #ui-overlay"
     background="color: #0b1120">
 
-    <a-entity position="0.4 1.5 2.5">
+    <a-entity position="0.45 1.5 2.7">
       <a-camera id="main-camera" look-controls="enabled: true" wasd-controls="enabled: false"></a-camera>
     </a-entity>
 
-    <!-- Doble Cono centrado exactamente frente a la cámara (y = 3.1) -->
-    <a-entity id="double-cone" position="0.45 3.1 -0.3" scale="1.15 1.15 1.15">
+    <!-- Doble Cono más cerrado y alto (radio = 0.65, altura = 1.4 -> ángulo con el eje = ~25°, con la base = 65°) -->
+    <a-entity id="double-cone" position="0.5 3.1 -0.2" rotation="8 -18 0">
       <!-- Eje central -->
-      <a-cylinder position="0 0 0" radius="0.012" height="2.4" color="#64748b"></a-cylinder>
+      <a-cylinder position="0 0 0" radius="0.01" height="3.1" color="#64748b"></a-cylinder>
 
-      <!-- Cono Superior (vértice en el origen, base en y = 1) -->
-      <a-cone position="0 0.5 0" rotation="180 0 0" radius-bottom="1" radius-top="0" height="1"
-              material="color: #38bdf8; opacity: 0.35; transparent: true; side: double"></a-cone>
-      <a-torus position="0 1 0" rotation="90 0 0" radius="1" radius-tubular="0.012" color="#38bdf8"></a-torus>
+      <!-- Cono Superior -->
+      <a-cone position="0 0.7 0" rotation="180 0 0" radius-bottom="0.65" radius-top="0" height="1.4"
+              material="color: #38bdf8; opacity: 0.28; transparent: true; side: double"></a-cone>
+      <a-torus position="0 1.4 0" rotation="90 0 0" radius="0.65" radius-tubular="0.009" color="#38bdf8"></a-torus>
 
-      <!-- Cono Inferior (vértice en el origen, base en y = -1) -->
-      <a-cone position="0 -0.5 0" rotation="0 0 0" radius-bottom="1" radius-top="0" height="1"
-              material="color: #38bdf8; opacity: 0.35; transparent: true; side: double"></a-cone>
-      <a-torus position="0 -1 0" rotation="90 0 0" radius="1" radius-tubular="0.012" color="#38bdf8"></a-torus>
+      <!-- Cono Inferior -->
+      <a-cone position="0 -0.7 0" rotation="0 0 0" radius-bottom="0.65" radius-top="0" height="1.4"
+              material="color: #38bdf8; opacity: 0.28; transparent: true; side: double"></a-cone>
+      <a-torus position="0 -1.4 0" rotation="90 0 0" radius="0.65" radius-tubular="0.009" color="#38bdf8"></a-torus>
 
-      <!-- Plano de corte móvil -->
-      <a-entity id="cutting-plane" position="0 0.45 0" rotation="0 0 0">
-        <a-box width="2.2" height="0.015" depth="2.2"
-               material="color: #f59e0b; opacity: 0.55; transparent: true"></a-box>
-        <a-box width="2.22" height="0.02" depth="2.22"
-               material="color: #fcd34d; wireframe: true"></a-box>
+      <!-- Curva de intersección calculada matemáticamente -->
+      <a-entity id="intersection-curve"></a-entity>
+
+      <!-- Plano de corte móvil amplio -->
+      <a-entity id="cutting-plane" position="0 0.55 0" rotation="0 0 0">
+        <a-box width="2.2" height="0.01" depth="2.9"
+               material="color: #f59e0b; opacity: 0.32; transparent: true"></a-box>
+        <a-box width="2.22" height="0.014" depth="2.92"
+               material="color: #fbbf24; wireframe: true"></a-box>
       </a-entity>
     </a-entity>
 
@@ -144,6 +147,25 @@
     const valPos = document.getElementById('val-pos');
     const conicName = document.getElementById('conic-name');
     const planeEl = document.getElementById('cutting-plane');
+    const curveContainer = document.getElementById('intersection-curve');
+
+    // Geometría del cono: radio R = 0.65, altura H = 1.4 -> pendiente generatriz k = R / H
+    const R = 0.65;
+    const H = 1.4;
+    const k = R / H; // tan(24.9°) ≈ 0.4643
+    const genAngleDeg = Math.round(Math.atan(H / R) * (180 / Math.PI)); // 65° respecto a la horizontal
+
+    // Crear pool de puntos para dibujar la curva de intersección en tiempo real
+    const NUM_DOTS = 140;
+    const dots = [];
+    for (let i = 0; i < NUM_DOTS; i++) {
+      const dot = document.createElement('a-sphere');
+      dot.setAttribute('radius', '0.022');
+      dot.setAttribute('color', '#10b981');
+      dot.setAttribute('material', 'emissive: #10b981; emissiveIntensity: 0.6');
+      curveContainer.appendChild(dot);
+      dots.push(dot);
+    }
 
     function updateConic() {
       const alpha = parseFloat(sliderAngle.value);
@@ -153,21 +175,65 @@
       valPos.textContent = d.toFixed(2);
 
       const rad = alpha * (Math.PI / 180);
-      const posX = Math.sin(rad) * d;
-      const posY = Math.cos(rad) * d;
+      const sinA = Math.sin(rad);
+      const cosA = Math.cos(rad);
 
+      // Posición y rotación del plano: normal n = (sinA, cosA, 0), ecuación: x*sinA + y*cosA = d
+      const posX = sinA * d;
+      const posY = cosA * d;
       planeEl.setAttribute('position', `${posX} ${posY} 0`);
       planeEl.setAttribute('rotation', `0 0 ${-alpha}`);
 
-      const isDegenerate = Math.abs(d) < 0.04;
+      // Clasificar cónica (generatriz respecto a la horizontal = 65°)
+      const isDegenerate = Math.abs(d) < 0.03;
       if (alpha === 0) {
         conicName.textContent = isDegenerate ? 'Punto (Degenerada)' : 'Circunferencia (α = 0°)';
-      } else if (alpha < 45) {
-        conicName.textContent = isDegenerate ? 'Punto (Degenerada)' : 'Elipse (0° < α < 45°)';
-      } else if (alpha === 45) {
-        conicName.textContent = isDegenerate ? 'Recta Generatriz (Degenerada)' : 'Parábola (α = 45°)';
+      } else if (alpha < genAngleDeg) {
+        conicName.textContent = isDegenerate ? 'Punto (Degenerada)' : `Elipse (0° < α < ${genAngleDeg}°)`;
+      } else if (alpha === genAngleDeg) {
+        conicName.textContent = isDegenerate ? 'Recta Generatriz (Degenerada)' : `Parábola (α = ${genAngleDeg}°)`;
       } else {
-        conicName.textContent = isDegenerate ? 'Dos Rectas (Degenerada)' : 'Hipérbola (45° < α ≤ 90°)';
+        conicName.textContent = isDegenerate ? 'Dos Rectas (Degenerada)' : `Hipérbola (${genAngleDeg}° < α ≤ 90°)`;
+      }
+
+      // Calcular puntos exactos de intersección entre el plano (x*sinA + y*cosA = d) y el cono (x² + z² = (k*y)²)
+      let dotIdx = 0;
+      const steps = 65;
+      for (let s = 0; s < steps; s++) {
+        const y = -H + (2 * H * s) / (steps - 1);
+        const rAtY = k * Math.abs(y);
+
+        let x;
+        if (sinA < 0.001) {
+          // Plano horizontal (y = d)
+          if (Math.abs(y - d) > (2 * H) / steps) continue;
+          const rHoriz = k * Math.abs(d);
+          if (Math.abs(d) > H) continue;
+          for (let a = 0; a < NUM_DOTS; a++) {
+            const theta = (2 * Math.PI * a) / NUM_DOTS;
+            dots[a].setAttribute('visible', 'true');
+            dots[a].setAttribute('position', `${rHoriz * Math.cos(theta)} ${d} ${rHoriz * Math.sin(theta)}`);
+          }
+          return;
+        } else {
+          x = (d - y * cosA) / sinA;
+        }
+
+        const zSq = rAtY * rAtY - x * x;
+        if (zSq >= 0 && dotIdx + 1 < NUM_DOTS) {
+          const z = Math.sqrt(zSq);
+          dots[dotIdx].setAttribute('visible', 'true');
+          dots[dotIdx].setAttribute('position', `${x} ${y} ${z}`);
+          dotIdx++;
+
+          dots[dotIdx].setAttribute('visible', 'true');
+          dots[dotIdx].setAttribute('position', `${x} ${y} ${-z}`);
+          dotIdx++;
+        }
+      }
+
+      for (let j = dotIdx; j < NUM_DOTS; j++) {
+        dots[j].setAttribute('visible', 'false');
       }
     }
 
