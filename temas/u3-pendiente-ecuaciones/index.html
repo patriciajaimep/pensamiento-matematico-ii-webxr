@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unidad 3: Pendiente y Ecuación de la Recta | WebXR</title>
+  <!-- A-Frame 1.6.0 para WebXR y 3D -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <style>
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+    #ui-overlay {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      max-width: 380px;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      color: #f8fafc;
+      padding: 16px;
+      border-radius: 14px;
+      z-index: 9999;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .back-btn {
+      color: #38bdf8;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    h1 { font-size: 1rem; margin: 0; color: #f8fafc; }
+    .equation-box {
+      background: rgba(0, 168, 150, 0.2);
+      border: 1px solid #00a896;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin: 10px 0;
+      color: #5eead4;
+    }
+    .control-group { margin-bottom: 10px; }
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #00a896;
+      cursor: pointer;
+    }
+    .stats {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px solid rgba(255,255,255,0.15);
+      padding-top: 8px;
+      margin-top: 6px;
+    }
+    .hint { font-size: 0.75rem; color: #94a3b8; margin-top: 6px; }
+  </style>
+</head>
+<body>
+
+  <!-- INTERFAZ FLOTANTE (DOM OVERLAY) -->
+  <div id="ui-overlay">
+    <div class="header-row">
+      <a href="../../index.html" class="back-btn">← Volver al menú</a>
+      <span style="font-size: 0.75rem; color: #94a3b8;">Unidad 3</span>
+    </div>
+    <h1>La Recta: Pendiente y Ordenada</h1>
+
+    <div class="equation-box" id="equation-display">y = 1.0x + 0.0</div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Pendiente (<strong>m</strong>):</span>
+        <span id="val-m">1.0</span>
+      </div>
+      <input type="range" id="slider-m" min="-4" max="4" step="0.2" value="1">
+    </div>
+
+    <div class="control-group">
+      <div class="control-label">
+        <span>Ordenada al origen (<strong>b</strong>):</span>
+        <span id="val-b">0.0</span>
+      </div>
+      <input type="range" id="slider-b" min="-3" max="3" step="0.5" value="0">
+    </div>
+
+    <div class="stats">
+      <span>Ángulo θ: <strong id="val-angle">45.0°</strong></span>
+      <span>Corte Y: <strong id="val-intercept">(0, 0.0)</strong></span>
+    </div>
+    <div class="hint">🖱️ Arrastra para rotar • 🔍 Pellizca o usa rueda para zoom • 📱 Toca AR/VR abajo a la derecha</div>
+  </div>
+
+  <!-- ESCENA WEBXR / A-FRAME -->
+  <a-scene
+    webxr="requiredFeatures: hit-test,local-floor; optionalFeatures: dom-overlay; overlayElement: #ui-overlay"
+    renderer="antialias: true; colorManagement: true"
+    background="color: #0f172a">
+
+    <!-- Cámara orbital para computadora/móvil estándar -->
+    <a-entity id="rig" position="0 1.4 2.4">
+      <a-camera look-controls="enabled: true" wasd-controls="enabled: false"></a-camera>
+    </a-entity>
+
+    <!-- Contenedor principal del Plano Cartesiano (escala 0.25m por unidad para AR de escritorio) -->
+    <a-entity id="cartesian-system" position="0 1.2 -0.5" scale="0.22 0.22 0.22">
+      
+      <!-- Cuadrícula base -->
+      <a-entity id="grid-container"></a-entity>
+
+      <!-- Eje X (Rojo) -->
+      <a-cylinder position="0 0 0" rotation="0 0 90" radius="0.04" height="10.4" color="#ef4444"></a-cylinder>
+      <a-cone position="5.3 0 0" rotation="0 0 -90" radius-bottom="0.12" radius-top="0" height="0.3" color="#ef4444"></a-cone>
+      <a-text value="X" position="5.6 0 0" color="#ef4444" scale="1.5 1.5 1.5" align="center"></a-text>
+
+      <!-- Eje Y (Verde) -->
+      <a-cylinder position="0 0 0" radius="0.04" height="10.4" color="#22c55e"></a-cylinder>
+      <a-cone position="0 5.3 0" radius-bottom="0.12" radius-top="0" height="0.3" color="#22c55e"></a-cone>
+      <a-text value="Y" position="0 5.6 0" color="#22c55e" scale="1.5 1.5 1.5" align="center"></a-text>
+
+      <!-- La Recta Dinámica (Turquesa brillante) -->
+      <a-cylinder id="dynamic-line" position="0 0 0.05" rotation="0 0 -45" radius="0.07" height="14" color="#00f5d4"></a-cylinder>
+
+      <!-- Punto de Ordenada al Origen (0, b) -->
+      <a-sphere id="intercept-point" position="0 0 0.08" radius="0.18" color="#facc15"></a-sphere>
+
+    </a-entity>
+
+    <!-- Iluminación -->
+    <a-light type="ambient" intensity="0.9"></a-light>
+    <a-light type="directional" position="2 4 3" intensity="0.6"></a-light>
+  </a-scene>
+
+  <script>
+    // Generar cuadrícula cartesiana (-5 a 5)
+    const gridContainer = document.getElementById('grid-container');
+    for (let i = -5; i <= 5; i++) {
+      if (i === 0) continue;
+      // Líneas verticales
+      const vLine = document.createElement('a-box');
+      vLine.setAttribute('position', `${i} 0 -0.02`);
+      vLine.setAttribute('width', '0.02');
+      vLine.setAttribute('height', '10');
+      vLine.setAttribute('depth', '0.01');
+      vLine.setAttribute('color', '#334155');
+      gridContainer.appendChild(vLine);
+
+      // Líneas horizontales
+      const hLine = document.createElement('a-box');
+      hLine.setAttribute('position', `0 ${i} -0.02`);
+      hLine.setAttribute('width', '10');
+      hLine.setAttribute('height', '0.02');
+      hLine.setAttribute('depth', '0.01');
+      hLine.setAttribute('color', '#334155');
+      gridContainer.appendChild(hLine);
+    }
+
+    // Elementos de control
+    const sliderM = document.getElementById('slider-m');
+    const sliderB = document.getElementById('slider-b');
+    const valM = document.getElementById('val-m');
+    const valB = document.getElementById('val-b');
+    const valAngle = document.getElementById('val-angle');
+    const valIntercept = document.getElementById('val-intercept');
+    const eqDisplay = document.getElementById('equation-display');
+
+    const lineEl = document.getElementById('dynamic-line');
+    const pointEl = document.getElementById('intercept-point');
+
+    function updateLine() {
+      const m = parseFloat(sliderM.value);
+      const b = parseFloat(sliderB.value);
+
+      // Actualizar textos UI
+      valM.textContent = m.toFixed(1);
+      valB.textContent = b.toFixed(1);
+      valIntercept.textContent = `(0, ${b.toFixed(1)})`;
+
+      const rad = Math.atan(m);
+      let deg = rad * (180 / Math.PI);
+      if (deg < 0) deg += 180; // Ángulo de inclinación estándar [0°, 180°)
+      valAngle.textContent = `${deg.toFixed(1)}°`;
+
+      const sign = b >= 0 ? '+' : '-';
+      eqDisplay.textContent = `y = ${m.toFixed(1)}x ${sign} ${Math.abs(b).toFixed(1)}`;
+
+      // Actualizar posición y rotación en 3D
+      // En A-Frame, un cilindro vertical tiene ángulo 0; rotar en Z negativo lo inclina hacia el cuadrante I
+      const rotZ = (rad * (180 / Math.PI)) - 90;
+      lineEl.setAttribute('position', `0 ${b} 0.05`);
+      lineEl.setAttribute('rotation', `0 0 ${rotZ}`);
+      pointEl.setAttribute('position', `0 ${b} 0.08`);
+    }
+
+    sliderM.addEventListener('input', updateLine);
+    sliderB.addEventListener('input', updateLine);
+    updateLine();
+  </script>
+</body>
+</html>
